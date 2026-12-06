@@ -1,0 +1,10 @@
+[Unit]
+Description=Flush expired tokens (Django flushexpiredtokens in web container)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+SyslogIdentifier=flush-expired-tokens
+WorkingDirectory=/home/ubuntu/realrate-infrastructure/environments/develop
+ExecStart=/usr/bin/docker compose -f /home/ubuntu/realrate-infrastructure/environments/develop/docker-compose.yml exec -T web python manage.py flushexpiredtokens
