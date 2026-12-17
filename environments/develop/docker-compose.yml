@@ -2,7 +2,7 @@ name: realrate
 
 services:
   web:
-    image: ${DOCKERHUB_USERNAME}/realrate-backend:develop
+    image: ${DOCKERHUB_USERNAME}/realrate-backend:${BACKEND_IMAGE_TAG:-develop}
     restart: unless-stopped
     command: >
       sh -c "python manage.py migrate &&

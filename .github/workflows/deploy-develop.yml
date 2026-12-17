@@ -1,10 +1,13 @@
 name: Deploy Develop to EC2
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Docker image tag (short SHA or branch tag)
+        required: false
+        default: develop
+        type: string
 
 jobs:
   deploy:
@@ -21,10 +24,13 @@ jobs:
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
       - name: Pull and restart compose stack
+        env:
+          BACKEND_IMAGE_TAG: ${{ inputs.image_tag || 'develop' }}
         run: |
-          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" << 'EOF'
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" "BACKEND_IMAGE_TAG='${BACKEND_IMAGE_TAG}'" bash -s << 'EOF'
             set -e
             cd ~/realrate-infrastructure/environments/develop
+            sed -i "s/^BACKEND_IMAGE_TAG=.*/BACKEND_IMAGE_TAG=${BACKEND_IMAGE_TAG}/" .env
             sudo docker compose pull
             sudo docker compose up -d --remove-orphans
             sudo docker compose ps
