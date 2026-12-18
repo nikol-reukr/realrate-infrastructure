@@ -1,0 +1,36 @@
+- name: Install base packages and Docker prerequisites
+  apt:
+    name:
+      - ca-certificates
+      - curl
+      - git
+      - gnupg
+      - nginx
+    state: present
+    update_cache: true
+
+- name: Ensure Docker service is enabled and running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Ensure Nginx service is enabled and running
+  service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Deploy Nginx site config from repository template
+  template:
+    src: realrate.conf.j2
+    dest: "{{ nginx_site_path }}"
+    mode: "0644"
+  notify: Validate and reload nginx
+
+- name: Ensure site symlink is enabled
+  file:
+    src: "{{ nginx_site_path }}"
+    dest: /etc/nginx/sites-enabled/realrate
+    state: link
+  notify: Validate and reload nginx

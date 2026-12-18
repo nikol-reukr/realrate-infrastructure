@@ -1,0 +1,10 @@
+- name: Baseline EC2 host for RealRate
+  hosts: app_hosts
+  become: true
+  vars:
+    repo_dir: /home/ubuntu/realrate-infrastructure
+    compose_dir: "{{ repo_dir }}/environments/develop"
+    nginx_site_path: /etc/nginx/sites-available/realrate
+
+  roles:
+    - base_docker_nginx

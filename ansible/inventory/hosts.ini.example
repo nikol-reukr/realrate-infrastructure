@@ -1,0 +1,2 @@
+[app_hosts]
+ec2-dev ansible_host=YOUR_EC2_IP ansible_user=ubuntu
