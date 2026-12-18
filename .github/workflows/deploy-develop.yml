@@ -34,10 +34,11 @@ jobs:
             git checkout main
             git pull --ff-only origin main
 
-            if ! cmp -s nginx/realrate.conf /etc/nginx/sites-available/realrate; then
-              sudo cp nginx/realrate.conf /etc/nginx/sites-available/realrate
-              sudo nginx -t
-              sudo systemctl reload nginx
+            NGINX_CONF=~/realrate-infrastructure/nginx/realrate.conf
+            if ! cmp -s "$NGINX_CONF" /etc/nginx/sites-available/realrate; then
+            sudo cp "$NGINX_CONF" /etc/nginx/sites-available/realrate
+            sudo nginx -t
+            sudo systemctl reload nginx
             fi
 
             sed -i "s/^BACKEND_IMAGE_TAG=.*/BACKEND_IMAGE_TAG=${BACKEND_IMAGE_TAG}/" .env
